@@ -182,6 +182,9 @@ public final class SnoopController {
         require("CONFIGURACOES");
         config.set(chave, valor, descricao);
     }
+    public String logoDashboard() { require("DASHBOARD"); return config.logo(); }
+    public String logoConfiguracao() { require("CONFIGURACOES"); return config.logo(); }
+    public String salvarLogoDashboard(String origem) { require("CONFIGURACOES"); return config.salvarLogo(origem); }
     public List<LogEntry> logs(String nivel, String modulo, int limite) {
         require("LOGS");
         return new LogRepository().list(nivel, modulo, limite);

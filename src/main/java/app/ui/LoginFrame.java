@@ -17,6 +17,10 @@ import javax.swing.JTextField;
 import util.Theme;
 
 public final class LoginFrame extends JFrame {
+    private static final int FIELD_WIDTH = 280;
+    private static final int BUTTON_WIDTH = 360;
+    private static final int FIELD_HEIGHT = 44;
+
     private final SnoopController controller;
     private final JTextField login = new JTextField(28);
     private final JPasswordField senha = new JPasswordField(28);
@@ -48,7 +52,7 @@ public final class LoginFrame extends JFrame {
     }
 
     private void styleField(javax.swing.JTextField field) {
-        Dimension size = new Dimension(340, 44);
+        Dimension size = new Dimension(FIELD_WIDTH, FIELD_HEIGHT);
         field.setFont(field.getFont().deriveFont(16f));
         field.setPreferredSize(size);
         field.setMinimumSize(size);
@@ -57,7 +61,7 @@ public final class LoginFrame extends JFrame {
     }
 
     private void styleButton(JButton button) {
-        Dimension size = new Dimension(340, 44);
+        Dimension size = new Dimension(BUTTON_WIDTH, FIELD_HEIGHT);
         button.setPreferredSize(size);
         button.setMinimumSize(size);
         button.setMaximumSize(size);
@@ -86,10 +90,11 @@ public final class LoginFrame extends JFrame {
         c.weightx = 0;
         c.fill = GridBagConstraints.NONE;
         panel.add(senha, c);
-        c.gridx = 0;
+        c.gridx = 1;
         c.gridy = 2;
-        c.gridwidth = 2;
+        c.gridwidth = 1;
         c.fill = GridBagConstraints.NONE;
+        c.anchor = GridBagConstraints.CENTER;
         JButton entrar = Ui.button("ENTRAR", this::doLogin);
         entrar.setFont(entrar.getFont().deriveFont(Font.BOLD, 16f));
         styleButton(entrar);
@@ -101,6 +106,7 @@ public final class LoginFrame extends JFrame {
         panel.add(theme, c);
         String alert = controller.mensagemLicenca();
         if (!alert.isBlank()) {
+            c.gridx = 1;
             c.gridy = 4;
             JLabel warning = new JLabel("<html><b>" + alert + "</b></html>");
             warning.setForeground(java.awt.Color.ORANGE.darker());

@@ -188,6 +188,7 @@ LOCK TABLES `configuracoes` WRITE;
 /*!40000 ALTER TABLE `configuracoes` DISABLE KEYS */;
 INSERT INTO `configuracoes` VALUES
 ('backup_dir','storage/backups','Diretório de backups','2026-11-27 09:57:18',NULL),
+('dashboard_logo','','Logo exibido no dashboard','2026-11-27 09:57:18',NULL),
 ('multa_diaria','2.00','Valor da multa por dia de atraso','2026-11-27 09:57:18',NULL),
 ('prazo_reserva_dias','2','Prazo padrão de retirada de reservas','2026-11-27 09:57:18',NULL),
 ('tema','dark','Tema da interface (dark/light)','2026-11-27 09:57:18',NULL);

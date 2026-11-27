@@ -62,7 +62,7 @@ Se o MySQL não estiver ativo, a aplicação exibe uma mensagem antes de abrir a
 - Relatórios em tela, PDF e Excel.
 - Licenciamento com ativação, renovação, histórico e integridade HMAC-SHA256.
 - Backup e restauração via `mysqldump.exe` e `mysql.exe`.
-- Configurações e logs de auditoria.
+- Configurações e logs de auditoria, com campo para escolher o logo exibido no dashboard. A imagem é copiada para `storage/logo` e registrada na chave `dashboard_logo`.
 
 ## Licenciamento
 

@@ -2,6 +2,7 @@ package tests;
 
 import controller.SnoopController;
 import database.Database;
+import java.awt.image.BufferedImage;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -9,6 +10,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
+import javax.imageio.ImageIO;
 import licensing.License;
 import model.Cliente;
 import model.Devolucao;
@@ -226,6 +228,20 @@ public final class RunTests {
             assertTrue(CONTROLLER.configuracoes().stream().anyMatch(c -> key.equals(c.chave())),
                     "Configuração não gravada");
             Database.update("DELETE FROM configuracoes WHERE chave=?", key);
+            String logoAnterior = CONTROLLER.logoDashboard();
+            try {
+                Path temporario = Files.createTempFile("snoop-logo-", ".png");
+                BufferedImage imagem = new BufferedImage(32, 16, BufferedImage.TYPE_INT_RGB);
+                ImageIO.write(imagem, "png", temporario.toFile());
+                String relativo = CONTROLLER.salvarLogoDashboard(temporario.toString());
+                assertEquals("storage/logo/logo.png", relativo, "Caminho do logo incorreto");
+                assertTrue(Files.isRegularFile(Path.of(relativo)), "Arquivo do logo não copiado");
+                assertEquals(relativo, CONTROLLER.logoDashboard(), "Logo não salvo na configuração");
+            } catch (java.io.IOException e) {
+                throw new AppException("Falha ao criar logo de teste: " + e.getMessage());
+            } finally {
+                CONTROLLER.salvarLogoDashboard(logoAnterior);
+            }
             assertTrue(!CONTROLLER.logs("INFO", "SEGURANCA", 500).isEmpty(), "Logs de segurança não registrados");
         });
 
