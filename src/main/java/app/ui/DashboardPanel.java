@@ -1,0 +1,88 @@
+package app.ui;
+
+import controller.SnoopController;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.util.Arrays;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import model.DashboardData;
+import util.Format;
+
+public final class DashboardPanel extends JPanel implements Refreshable {
+    private final SnoopController controller;
+    private final JPanel cards = new JPanel(new GridLayout(2, 4, 10, 10));
+    private final ChartPanel chart = new ChartPanel("Faturamento por mês", List.of());
+    private final JTable topFilmes = new JTable();
+    private final JTable topClientes = new JTable();
+    private final JTable ultimas = new JTable();
+
+    public DashboardPanel(SnoopController controller) {
+        this.controller = controller;
+        setLayout(new BorderLayout(12, 12));
+        setBorder(BorderFactory.createEmptyBorder(8, 12, 12, 12));
+        JPanel header = new JPanel(new BorderLayout());
+        header.add(Ui.title("Visão geral"), BorderLayout.WEST);
+        header.add(Ui.toolbar(Ui.button("Atualizar", this::refresh)), BorderLayout.EAST);
+        add(header, BorderLayout.NORTH);
+        JPanel center = new JPanel(new BorderLayout(12, 12));
+        center.add(cards, BorderLayout.NORTH);
+        JPanel bottom = new JPanel(new GridLayout(1, 3, 10, 10));
+        bottom.add(titled("Filmes mais alugados", topFilmes));
+        bottom.add(titled("Clientes mais ativos", topClientes));
+        bottom.add(titled("Últimas operações", ultimas));
+        center.add(bottom, BorderLayout.CENTER);
+        add(center, BorderLayout.CENTER);
+        add(chart, BorderLayout.SOUTH);
+        refresh();
+    }
+
+    private JPanel titled(String title, JTable table) {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createTitledBorder(title));
+        panel.add(new JScrollPane(table), BorderLayout.CENTER);
+        return panel;
+    }
+
+    @Override
+    public void refresh() {
+        DashboardData d = controller.dashboard();
+        cards.removeAll();
+        cards.add(card("Total de filmes", String.valueOf(d.totalFilmes())));
+        cards.add(card("Total de clientes", String.valueOf(d.totalClientes())));
+        cards.add(card("Filmes disponíveis", String.valueOf(d.filmesDisponiveis())));
+        cards.add(card("Exemplares alugados", String.valueOf(d.filmesAlugados())));
+        cards.add(card("Locações em andamento", String.valueOf(d.locacoesAbertas())));
+        cards.add(card("Locações atrasadas", String.valueOf(d.locacoesAtrasadas())));
+        cards.add(card("Reservas pendentes", String.valueOf(d.reservasPendentes())));
+        cards.add(card("Faturamento do dia", Format.money(d.faturamentoDia())));
+        cards.revalidate();
+        cards.repaint();
+        chart.setData("Faturamento por mês", d.vendasPorMes());
+        chart.setPreferredSize(new Dimension(480, 220));
+        Ui.setData(topFilmes, new String[]{"Filme", "Locações"}, Ui.rows(d.filmesMaisAlugados()));
+        Ui.setData(topClientes, new String[]{"Cliente", "Locações"}, Ui.rows(d.clientesMaisAtivos()));
+        Ui.setData(ultimas, new String[]{"Data", "Ação", "Módulo"}, Ui.rows(d.ultimasOperacoes()));
+    }
+
+    private JPanel card(String label, String value) {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        JLabel title = new JLabel(label);
+        title.setFont(title.getFont().deriveFont(11f));
+        JLabel number = new JLabel(value);
+        number.setFont(number.getFont().deriveFont(Font.BOLD, 20f));
+        number.setForeground(new Color(79, 161, 236));
+        panel.add(title, BorderLayout.NORTH);
+        panel.add(number, BorderLayout.CENTER);
+        panel.setBackground(getBackground().brighter());
+        return panel;
+    }
+}

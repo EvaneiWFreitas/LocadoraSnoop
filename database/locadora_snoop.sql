@@ -1,0 +1,748 @@
+/*M!999999\- enable the sandbox mode */ 
+-- MariaDB dump 10.19  Distrib 10.11.19-MariaDB, for Win64 (AMD64)
+--
+-- Host: localhost    Database: locadora_snoop
+-- ------------------------------------------------------
+-- Server version	10.11.19-MariaDB
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `locadora_snoop`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `locadora_snoop`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `locadora_snoop` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */;
+
+USE `locadora_snoop`;
+
+--
+-- Table structure for table `backup_historico`
+--
+
+DROP TABLE IF EXISTS `backup_historico`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `backup_historico` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `usuario_id` int(11) DEFAULT NULL,
+  `caminho` varchar(500) NOT NULL,
+  `tipo` varchar(30) NOT NULL DEFAULT 'COMPLETO',
+  `tamanho_bytes` bigint(20) NOT NULL DEFAULT 0,
+  `data_backup` datetime NOT NULL DEFAULT current_timestamp(),
+  `status` varchar(30) NOT NULL DEFAULT 'SUCESSO',
+  `observacoes` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_bkp_usuario` (`usuario_id`),
+  KEY `idx_bkp_data` (`data_backup`),
+  CONSTRAINT `fk_bkp_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `backup_historico`
+--
+
+LOCK TABLES `backup_historico` WRITE;
+/*!40000 ALTER TABLE `backup_historico` DISABLE KEYS */;
+/*!40000 ALTER TABLE `backup_historico` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `caixa`
+--
+
+DROP TABLE IF EXISTS `caixa`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `caixa` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `data_abertura` datetime NOT NULL DEFAULT current_timestamp(),
+  `data_fechamento` datetime DEFAULT NULL,
+  `usuario_id` int(11) NOT NULL,
+  `valor_abertura` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `valor_fechamento` decimal(10,2) DEFAULT NULL,
+  `total_entradas` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `total_saidas` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `status` enum('ABERTO','FECHADO') NOT NULL DEFAULT 'ABERTO',
+  `observacoes` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_caixa_usuario` (`usuario_id`),
+  KEY `idx_caixa_status` (`status`),
+  CONSTRAINT `fk_caixa_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `caixa`
+--
+
+LOCK TABLES `caixa` WRITE;
+/*!40000 ALTER TABLE `caixa` DISABLE KEYS */;
+/*!40000 ALTER TABLE `caixa` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `categorias`
+--
+
+DROP TABLE IF EXISTS `categorias`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `categorias` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `nome` varchar(100) NOT NULL,
+  `descricao` text DEFAULT NULL,
+  `ativo` tinyint(1) NOT NULL DEFAULT 1,
+  `criado_em` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `nome` (`nome`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `categorias`
+--
+
+LOCK TABLES `categorias` WRITE;
+/*!40000 ALTER TABLE `categorias` DISABLE KEYS */;
+/*!40000 ALTER TABLE `categorias` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `clientes`
+--
+
+DROP TABLE IF EXISTS `clientes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `clientes` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `nome` varchar(180) NOT NULL,
+  `cpf` varchar(14) NOT NULL,
+  `rg` varchar(20) DEFAULT NULL,
+  `data_nascimento` date DEFAULT NULL,
+  `telefone` varchar(20) DEFAULT NULL,
+  `whatsapp` varchar(20) DEFAULT NULL,
+  `email` varchar(180) DEFAULT NULL,
+  `cep` varchar(10) DEFAULT NULL,
+  `endereco` varchar(200) DEFAULT NULL,
+  `numero` varchar(20) DEFAULT NULL,
+  `bairro` varchar(100) DEFAULT NULL,
+  `cidade` varchar(100) DEFAULT NULL,
+  `estado` char(2) DEFAULT NULL,
+  `data_cadastro` datetime NOT NULL DEFAULT current_timestamp(),
+  `observacoes` text DEFAULT NULL,
+  `situacao` enum('ATIVO','BLOQUEADO','INADIMPLENTE','INATIVO') NOT NULL DEFAULT 'ATIVO',
+  `excluido` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `cpf` (`cpf`),
+  KEY `idx_cliente_nome` (`nome`),
+  KEY `idx_cliente_situacao` (`situacao`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `clientes`
+--
+
+LOCK TABLES `clientes` WRITE;
+/*!40000 ALTER TABLE `clientes` DISABLE KEYS */;
+/*!40000 ALTER TABLE `clientes` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `configuracoes`
+--
+
+DROP TABLE IF EXISTS `configuracoes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `configuracoes` (
+  `chave` varchar(100) NOT NULL,
+  `valor` text DEFAULT NULL,
+  `descricao` varchar(200) DEFAULT NULL,
+  `atualizado_em` datetime NOT NULL DEFAULT current_timestamp(),
+  `atualizado_por` int(11) DEFAULT NULL,
+  PRIMARY KEY (`chave`),
+  KEY `fk_cfg_usuario` (`atualizado_por`),
+  CONSTRAINT `fk_cfg_usuario` FOREIGN KEY (`atualizado_por`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `configuracoes`
+--
+
+LOCK TABLES `configuracoes` WRITE;
+/*!40000 ALTER TABLE `configuracoes` DISABLE KEYS */;
+INSERT INTO `configuracoes` VALUES
+('backup_dir','storage/backups','Diretório de backups','2026-11-27 09:57:18',NULL),
+('multa_diaria','2.00','Valor da multa por dia de atraso','2026-11-27 09:57:18',NULL),
+('prazo_reserva_dias','2','Prazo padrão de retirada de reservas','2026-11-27 09:57:18',NULL),
+('tema','dark','Tema da interface (dark/light)','2026-11-27 09:57:18',NULL);
+/*!40000 ALTER TABLE `configuracoes` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `despesas`
+--
+
+DROP TABLE IF EXISTS `despesas`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `despesas` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `descricao` varchar(200) NOT NULL,
+  `categoria` varchar(100) DEFAULT NULL,
+  `valor` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `data_despesa` datetime NOT NULL DEFAULT current_timestamp(),
+  `usuario_id` int(11) NOT NULL,
+  `observacoes` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_desp_usuario` (`usuario_id`),
+  KEY `idx_desp_data` (`data_despesa`),
+  CONSTRAINT `fk_desp_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `despesas`
+--
+
+LOCK TABLES `despesas` WRITE;
+/*!40000 ALTER TABLE `despesas` DISABLE KEYS */;
+/*!40000 ALTER TABLE `despesas` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `devolucoes`
+--
+
+DROP TABLE IF EXISTS `devolucoes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `devolucoes` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `locacao_id` int(11) NOT NULL,
+  `usuario_id` int(11) NOT NULL,
+  `data_devolucao` datetime NOT NULL DEFAULT current_timestamp(),
+  `dias_atraso` int(11) NOT NULL DEFAULT 0,
+  `valor_multa` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `valor_pago` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `observacoes` text DEFAULT NULL,
+  `comprovante` varchar(60) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_dev_locacao` (`locacao_id`),
+  KEY `fk_dev_usuario` (`usuario_id`),
+  CONSTRAINT `fk_dev_loc` FOREIGN KEY (`locacao_id`) REFERENCES `locacoes` (`id`),
+  CONSTRAINT `fk_dev_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `devolucoes`
+--
+
+LOCK TABLES `devolucoes` WRITE;
+/*!40000 ALTER TABLE `devolucoes` DISABLE KEYS */;
+/*!40000 ALTER TABLE `devolucoes` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `exemplares`
+--
+
+DROP TABLE IF EXISTS `exemplares`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `exemplares` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `filme_id` int(11) NOT NULL,
+  `codigo` varchar(40) NOT NULL,
+  `status` enum('DISPONIVEL','LOCADO','RESERVADO','MANUTENCAO') NOT NULL DEFAULT 'DISPONIVEL',
+  `observacoes` text DEFAULT NULL,
+  `criado_em` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `codigo` (`codigo`),
+  KEY `idx_exemplar_filme` (`filme_id`),
+  KEY `idx_exemplar_status` (`status`),
+  CONSTRAINT `fk_exemplar_filme` FOREIGN KEY (`filme_id`) REFERENCES `filmes` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `exemplares`
+--
+
+LOCK TABLES `exemplares` WRITE;
+/*!40000 ALTER TABLE `exemplares` DISABLE KEYS */;
+/*!40000 ALTER TABLE `exemplares` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `filmes`
+--
+
+DROP TABLE IF EXISTS `filmes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `filmes` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `titulo` varchar(200) NOT NULL,
+  `sinopse` text DEFAULT NULL,
+  `genero_id` int(11) DEFAULT NULL,
+  `categoria_id` int(11) DEFAULT NULL,
+  `diretor` varchar(150) DEFAULT NULL,
+  `elenco` text DEFAULT NULL,
+  `ano_lancamento` int(11) DEFAULT NULL,
+  `duracao_min` int(11) DEFAULT NULL,
+  `classificacao` varchar(10) DEFAULT NULL,
+  `idioma` varchar(60) DEFAULT NULL,
+  `legenda` varchar(60) DEFAULT NULL,
+  `distribuidora` varchar(150) DEFAULT NULL,
+  `capa_path` varchar(255) DEFAULT NULL,
+  `quantidade` int(11) NOT NULL DEFAULT 0,
+  `disponivel` int(11) NOT NULL DEFAULT 0,
+  `valor_locacao` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `status` enum('DISPONIVEL','INDISPONIVEL','MANUTENCAO') NOT NULL DEFAULT 'DISPONIVEL',
+  `ativo` tinyint(1) NOT NULL DEFAULT 1,
+  `criado_em` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `fk_filme_genero` (`genero_id`),
+  KEY `fk_filme_categoria` (`categoria_id`),
+  KEY `idx_filme_titulo` (`titulo`),
+  KEY `idx_filme_status` (`status`),
+  CONSTRAINT `fk_filme_categoria` FOREIGN KEY (`categoria_id`) REFERENCES `categorias` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_filme_genero` FOREIGN KEY (`genero_id`) REFERENCES `generos` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `filmes`
+--
+
+LOCK TABLES `filmes` WRITE;
+/*!40000 ALTER TABLE `filmes` DISABLE KEYS */;
+/*!40000 ALTER TABLE `filmes` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `generos`
+--
+
+DROP TABLE IF EXISTS `generos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `generos` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `nome` varchar(100) NOT NULL,
+  `descricao` text DEFAULT NULL,
+  `ativo` tinyint(1) NOT NULL DEFAULT 1,
+  `criado_em` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `nome` (`nome`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `generos`
+--
+
+LOCK TABLES `generos` WRITE;
+/*!40000 ALTER TABLE `generos` DISABLE KEYS */;
+/*!40000 ALTER TABLE `generos` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `historico_licencas`
+--
+
+DROP TABLE IF EXISTS `historico_licencas`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `historico_licencas` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `licenca_id` int(11) NOT NULL,
+  `acao` varchar(60) NOT NULL,
+  `dias_adicionais` int(11) NOT NULL DEFAULT 0,
+  `validade_anterior` date DEFAULT NULL,
+  `validade_nova` date DEFAULT NULL,
+  `usuario_id` int(11) DEFAULT NULL,
+  `data_acao` datetime NOT NULL DEFAULT current_timestamp(),
+  `observacoes` text DEFAULT NULL,
+  `hash_anterior` varchar(128) DEFAULT NULL,
+  `hash_novo` varchar(128) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_hist_usuario` (`usuario_id`),
+  KEY `idx_hist_lic_data` (`licenca_id`,`data_acao`),
+  CONSTRAINT `fk_hist_lic` FOREIGN KEY (`licenca_id`) REFERENCES `licencas` (`id`),
+  CONSTRAINT `fk_hist_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `historico_licencas`
+--
+
+LOCK TABLES `historico_licencas` WRITE;
+/*!40000 ALTER TABLE `historico_licencas` DISABLE KEYS */;
+/*!40000 ALTER TABLE `historico_licencas` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `itens_locacao`
+--
+
+DROP TABLE IF EXISTS `itens_locacao`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `itens_locacao` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `locacao_id` int(11) NOT NULL,
+  `exemplar_id` int(11) NOT NULL,
+  `filme_id` int(11) NOT NULL,
+  `valor_unitario` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `data_devolucao` datetime DEFAULT NULL,
+  `status` enum('LOCADO','DEVOLVIDO') NOT NULL DEFAULT 'LOCADO',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_item_exemplar` (`locacao_id`,`exemplar_id`),
+  KEY `fk_item_exemplar` (`exemplar_id`),
+  KEY `idx_item_filme` (`filme_id`),
+  CONSTRAINT `fk_item_exemplar` FOREIGN KEY (`exemplar_id`) REFERENCES `exemplares` (`id`),
+  CONSTRAINT `fk_item_filme` FOREIGN KEY (`filme_id`) REFERENCES `filmes` (`id`),
+  CONSTRAINT `fk_item_loc` FOREIGN KEY (`locacao_id`) REFERENCES `locacoes` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `itens_locacao`
+--
+
+LOCK TABLES `itens_locacao` WRITE;
+/*!40000 ALTER TABLE `itens_locacao` DISABLE KEYS */;
+/*!40000 ALTER TABLE `itens_locacao` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `licencas`
+--
+
+DROP TABLE IF EXISTS `licencas`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `licencas` (
+  `id` int(11) NOT NULL,
+  `proprietario` varchar(180) DEFAULT NULL,
+  `empresa` varchar(180) DEFAULT NULL,
+  `codigo_licenca` varchar(80) NOT NULL,
+  `data_ativacao` datetime DEFAULT NULL,
+  `data_vencimento` date DEFAULT NULL,
+  `dias_contratados` int(11) NOT NULL DEFAULT 0,
+  `status` enum('INATIVA','ATIVA','VENCIDA','SUSPENSA') NOT NULL DEFAULT 'INATIVA',
+  `observacoes` text DEFAULT NULL,
+  `hash_integridade` varchar(128) DEFAULT NULL,
+  `atualizado_em` datetime NOT NULL DEFAULT current_timestamp(),
+  `atualizado_por` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_lic_usuario` (`atualizado_por`),
+  CONSTRAINT `fk_lic_usuario` FOREIGN KEY (`atualizado_por`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `licencas`
+--
+
+LOCK TABLES `licencas` WRITE;
+/*!40000 ALTER TABLE `licencas` DISABLE KEYS */;
+INSERT INTO `licencas` VALUES
+(1,'','','SNOOP-PENDENTE',NULL,NULL,0,'INATIVA','Licença aguardando ativação administrativa.',NULL,'2026-11-27 09:57:18',NULL);
+/*!40000 ALTER TABLE `licencas` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `locacoes`
+--
+
+DROP TABLE IF EXISTS `locacoes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `locacoes` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `cliente_id` int(11) NOT NULL,
+  `usuario_id` int(11) NOT NULL,
+  `data_locacao` datetime NOT NULL DEFAULT current_timestamp(),
+  `data_devolucao_prevista` date NOT NULL,
+  `data_devolucao_real` datetime DEFAULT NULL,
+  `valor_total` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `desconto` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `valor_pago` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `status` enum('ABERTA','DEVOLVIDA','ATRASADA','CANCELADA') NOT NULL DEFAULT 'ABERTA',
+  `observacoes` text DEFAULT NULL,
+  `comprovante` varchar(60) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_loc_usuario` (`usuario_id`),
+  KEY `idx_loc_cliente` (`cliente_id`),
+  KEY `idx_loc_status` (`status`),
+  KEY `idx_loc_prevista` (`data_devolucao_prevista`),
+  CONSTRAINT `fk_loc_cliente` FOREIGN KEY (`cliente_id`) REFERENCES `clientes` (`id`),
+  CONSTRAINT `fk_loc_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `locacoes`
+--
+
+LOCK TABLES `locacoes` WRITE;
+/*!40000 ALTER TABLE `locacoes` DISABLE KEYS */;
+/*!40000 ALTER TABLE `locacoes` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `logs_sistema`
+--
+
+DROP TABLE IF EXISTS `logs_sistema`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `logs_sistema` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `usuario_id` int(11) DEFAULT NULL,
+  `acao` varchar(120) NOT NULL,
+  `modulo` varchar(60) NOT NULL,
+  `detalhes` text DEFAULT NULL,
+  `ip` varchar(45) DEFAULT NULL,
+  `nivel` enum('INFO','AVISO','ERRO','SEGURANCA') NOT NULL DEFAULT 'INFO',
+  `data_acao` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_log_data` (`data_acao`),
+  KEY `idx_log_nivel` (`nivel`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `logs_sistema`
+--
+
+LOCK TABLES `logs_sistema` WRITE;
+/*!40000 ALTER TABLE `logs_sistema` DISABLE KEYS */;
+/*!40000 ALTER TABLE `logs_sistema` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `multas`
+--
+
+DROP TABLE IF EXISTS `multas`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `multas` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `locacao_id` int(11) NOT NULL,
+  `cliente_id` int(11) NOT NULL,
+  `valor` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `dias_atraso` int(11) NOT NULL DEFAULT 0,
+  `status` enum('PENDENTE','PAGA','CANCELADA') NOT NULL DEFAULT 'PENDENTE',
+  `data_criacao` datetime NOT NULL DEFAULT current_timestamp(),
+  `data_pagamento` datetime DEFAULT NULL,
+  `pagamento_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_multa_loc` (`locacao_id`),
+  KEY `fk_multa_cliente` (`cliente_id`),
+  KEY `fk_multa_pag` (`pagamento_id`),
+  KEY `idx_multa_status` (`status`),
+  CONSTRAINT `fk_multa_cliente` FOREIGN KEY (`cliente_id`) REFERENCES `clientes` (`id`),
+  CONSTRAINT `fk_multa_loc` FOREIGN KEY (`locacao_id`) REFERENCES `locacoes` (`id`),
+  CONSTRAINT `fk_multa_pag` FOREIGN KEY (`pagamento_id`) REFERENCES `pagamentos` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `multas`
+--
+
+LOCK TABLES `multas` WRITE;
+/*!40000 ALTER TABLE `multas` DISABLE KEYS */;
+/*!40000 ALTER TABLE `multas` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `pagamentos`
+--
+
+DROP TABLE IF EXISTS `pagamentos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `pagamentos` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `locacao_id` int(11) DEFAULT NULL,
+  `cliente_id` int(11) NOT NULL,
+  `usuario_id` int(11) NOT NULL,
+  `tipo` enum('LOCACAO','MULTA','RESERVA','OUTRO') NOT NULL DEFAULT 'LOCACAO',
+  `forma_pagamento` enum('DINHEIRO','PIX','CARTAO','BOLETO') NOT NULL DEFAULT 'DINHEIRO',
+  `valor` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `desconto` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `data_pagamento` datetime NOT NULL DEFAULT current_timestamp(),
+  `comprovante` varchar(60) DEFAULT NULL,
+  `observacoes` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_pag_loc` (`locacao_id`),
+  KEY `fk_pag_cliente` (`cliente_id`),
+  KEY `fk_pag_usuario` (`usuario_id`),
+  KEY `idx_pag_data` (`data_pagamento`),
+  KEY `idx_pag_tipo` (`tipo`),
+  CONSTRAINT `fk_pag_cliente` FOREIGN KEY (`cliente_id`) REFERENCES `clientes` (`id`),
+  CONSTRAINT `fk_pag_loc` FOREIGN KEY (`locacao_id`) REFERENCES `locacoes` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_pag_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pagamentos`
+--
+
+LOCK TABLES `pagamentos` WRITE;
+/*!40000 ALTER TABLE `pagamentos` DISABLE KEYS */;
+/*!40000 ALTER TABLE `pagamentos` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `permissoes`
+--
+
+DROP TABLE IF EXISTS `permissoes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `permissoes` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `usuario_id` int(11) NOT NULL,
+  `modulo` varchar(50) NOT NULL,
+  `permitido` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_perm_usuario_modulo` (`usuario_id`,`modulo`),
+  CONSTRAINT `fk_perm_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `permissoes`
+--
+
+LOCK TABLES `permissoes` WRITE;
+/*!40000 ALTER TABLE `permissoes` DISABLE KEYS */;
+INSERT INTO `permissoes` VALUES
+(1,1,'DASHBOARD',1),
+(2,1,'FILMES',1),
+(3,1,'CLIENTES',1),
+(4,1,'LOCACOES',1),
+(5,1,'DEVOLUCOES',1),
+(6,1,'RESERVAS',1),
+(7,1,'FINANCEIRO',1),
+(8,1,'USUARIOS',1),
+(9,1,'RELATORIOS',1),
+(10,1,'LICENCIAMENTO',1),
+(11,1,'BACKUP',1),
+(12,1,'CONFIGURACOES',1),
+(13,1,'LOGS',1);
+/*!40000 ALTER TABLE `permissoes` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `reservas`
+--
+
+DROP TABLE IF EXISTS `reservas`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `reservas` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `cliente_id` int(11) NOT NULL,
+  `filme_id` int(11) NOT NULL,
+  `usuario_id` int(11) NOT NULL,
+  `data_reserva` datetime NOT NULL DEFAULT current_timestamp(),
+  `data_retirada_prevista` date NOT NULL,
+  `status` enum('PENDENTE','CONFIRMADA','CANCELADA','EXPIRADA','RETIRADA') NOT NULL DEFAULT 'PENDENTE',
+  `observacoes` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_res_cliente` (`cliente_id`),
+  KEY `fk_res_filme` (`filme_id`),
+  KEY `fk_res_usuario` (`usuario_id`),
+  KEY `idx_res_status` (`status`),
+  KEY `idx_res_retirada` (`data_retirada_prevista`),
+  CONSTRAINT `fk_res_cliente` FOREIGN KEY (`cliente_id`) REFERENCES `clientes` (`id`),
+  CONSTRAINT `fk_res_filme` FOREIGN KEY (`filme_id`) REFERENCES `filmes` (`id`),
+  CONSTRAINT `fk_res_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `reservas`
+--
+
+LOCK TABLES `reservas` WRITE;
+/*!40000 ALTER TABLE `reservas` DISABLE KEYS */;
+/*!40000 ALTER TABLE `reservas` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `usuarios`
+--
+
+DROP TABLE IF EXISTS `usuarios`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `usuarios` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `nome` varchar(150) NOT NULL,
+  `login` varchar(60) NOT NULL,
+  `senha_hash` varchar(100) NOT NULL,
+  `perfil` enum('ADMINISTRADOR','GERENTE','ATENDENTE') NOT NULL DEFAULT 'ATENDENTE',
+  `email` varchar(180) DEFAULT NULL,
+  `telefone` varchar(20) DEFAULT NULL,
+  `ativo` tinyint(1) NOT NULL DEFAULT 1,
+  `ultimo_acesso` datetime DEFAULT NULL,
+  `criado_em` datetime NOT NULL DEFAULT current_timestamp(),
+  `excluido` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `login` (`login`),
+  KEY `idx_usuario_login` (`login`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `usuarios`
+--
+
+LOCK TABLES `usuarios` WRITE;
+/*!40000 ALTER TABLE `usuarios` DISABLE KEYS */;
+INSERT INTO `usuarios` VALUES
+(1,'Evanei Freitas','Evanei Freitas','$2a$12$9mYBGp2TFZTQaPpDMCCaKeWaFmG8SL1MVK0ZCQINpTJY61DAJr3Gu','ADMINISTRADOR','admin@locadorasnoop.local',NULL,1,NULL,'2026-11-27 09:57:18',0);
+/*!40000 ALTER TABLE `usuarios` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping routines for database 'locadora_snoop'
+--
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-11-27 14:33:38
