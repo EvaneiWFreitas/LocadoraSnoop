@@ -31,10 +31,16 @@ public final class LicenciamentoPanel extends JPanel implements Refreshable {
 
     public LicenciamentoPanel(SnoopController controller) {
         this.controller = controller;
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(8, 12, 12, 12));
+        setLayout(new BorderLayout(10, 10));
+        setBorder(BorderFactory.createEmptyBorder(8, 16, 16, 16));
+        add(Ui.header("Licenciamento", "Ativação, renovação, integridade e histórico da licença",
+                Ui.button("Ativar", this::ativar),
+                Ui.button("Renovar licença", this::renovar),
+                Ui.button("Salvar dados", this::salvar),
+                Ui.button("Backup da licença", this::backup),
+                Ui.button("Consultar servidor remoto", this::remoto)), BorderLayout.NORTH);
         JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Dados da licença"));
+        form.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
         GridBagConstraints c = new GridBagConstraints();
         c.insets = new Insets(5, 5, 5, 5);
         c.fill = GridBagConstraints.HORIZONTAL;
@@ -48,18 +54,10 @@ public final class LicenciamentoPanel extends JPanel implements Refreshable {
         row = addRow(form, c, row, "Observações:", notes);
         c.gridx = 0; c.gridy = row; c.gridwidth = 2; form.add(details, c);
         row++;
-        c.gridx = 0; c.gridy = row; c.gridwidth = 2;
-        form.add(Ui.toolbar(
-                Ui.button("Ativar", this::ativar),
-                Ui.button("Renovar licença", this::renovar),
-                Ui.button("Salvar dados", this::salvar),
-                Ui.button("Backup da licença", this::backup),
-                Ui.button("Consultar servidor remoto", this::remoto)), c);
-        add(form, BorderLayout.NORTH);
-        JPanel bottom = new JPanel(new BorderLayout());
-        bottom.setBorder(BorderFactory.createTitledBorder("Histórico de licenciamento"));
-        bottom.add(new JScrollPane(history), BorderLayout.CENTER);
-        add(bottom, BorderLayout.CENTER);
+        JPanel center = new JPanel(new BorderLayout(10, 10));
+        center.add(Ui.card(form), BorderLayout.NORTH);
+        center.add(Ui.card(new JScrollPane(history)), BorderLayout.CENTER);
+        add(center, BorderLayout.CENTER);
         refresh();
     }
 

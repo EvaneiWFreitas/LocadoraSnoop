@@ -22,14 +22,15 @@ public final class LogsPanel extends JPanel implements Refreshable {
 
     public LogsPanel(SnoopController controller) {
         this.controller = controller;
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(8, 12, 12, 12));
+        setLayout(new BorderLayout(10, 10));
+        setBorder(BorderFactory.createEmptyBorder(8, 16, 16, 16));
         Arrays.asList("TODOS", "INFO", "AVISO", "ERRO", "SEGURANCA").forEach(s -> nivel.addItem(new Option(0, s)));
         Arrays.asList("100", "300", "1000").forEach(s -> limite.addItem(new Option(0, s)));
         limite.setSelectedItem(new Option(0, "300"));
-        add(Ui.toolbar(new JLabel("Nível:"), nivel, new JLabel("Módulo:"), modulo, new JLabel("Limite:"), limite,
+        add(Ui.header("Auditoria do sistema", "Histórico de ações, acessos e eventos de segurança",
+                new JLabel("Nível:"), nivel, new JLabel("Módulo:"), modulo, new JLabel("Limite:"), limite,
                 Ui.button("Pesquisar", this::refresh), Ui.button("Atualizar", this::refresh)), BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(Ui.card(new JScrollPane(table)), BorderLayout.CENTER);
         refresh();
     }
 

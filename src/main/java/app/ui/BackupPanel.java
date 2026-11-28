@@ -19,18 +19,18 @@ public final class BackupPanel extends JPanel implements Refreshable {
 
     public BackupPanel(SnoopController controller) {
         this.controller = controller;
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(8, 12, 12, 12));
-        directory.setBorder(BorderFactory.createEmptyBorder(6, 4, 6, 4));
-        JPanel top = new JPanel(new BorderLayout());
-        top.add(directory, BorderLayout.WEST);
-        top.add(Ui.toolbar(
+        setLayout(new BorderLayout(10, 10));
+        setBorder(BorderFactory.createEmptyBorder(8, 16, 16, 16));
+        directory.setBorder(BorderFactory.createEmptyBorder(4, 4, 8, 4));
+        JPanel center = new JPanel(new BorderLayout(8, 8));
+        center.add(directory, BorderLayout.NORTH);
+        center.add(Ui.card(new JScrollPane(table)), BorderLayout.CENTER);
+        add(Ui.header("Backup e restauração", "Histórico, integridade e continuidade dos dados",
                 Ui.button("Fazer backup agora", this::backup),
                 Ui.button("Restaurar backup", this::restore),
                 Ui.button("Abrir diretório", this::openDirectory),
-                Ui.button("Atualizar", this::refresh)), BorderLayout.EAST);
-        add(top, BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+                Ui.button("Atualizar", this::refresh)), BorderLayout.NORTH);
+        add(center, BorderLayout.CENTER);
         refresh();
     }
 

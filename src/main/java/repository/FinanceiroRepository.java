@@ -113,6 +113,27 @@ public final class FinanceiroRepository {
                 rs.getBigDecimal(4), rs.getString(5)}, inicio, fim, inicio, fim);
     }
 
+    public List<Object[]> locacoesDevolvidasPagas(LocalDate inicio, LocalDate fim) {
+        String sql = "SELECT l.id, c.nome, DATE_FORMAT(l.data_devolucao_real,'%d/%m/%Y'), "
+                + "l.valor_total, l.desconto, l.valor_pago, "
+                + "(SELECT MAX(p.forma_pagamento) FROM pagamentos p "
+                + "WHERE p.locacao_id=l.id AND p.tipo='LOCACAO') AS forma, l.comprovante "
+                + "FROM locacoes l JOIN clientes c ON c.id=l.cliente_id "
+                + "WHERE l.status='DEVOLVIDA' AND l.valor_total>0 AND l.valor_pago>=l.valor_total "
+                + "AND DATE(l.data_devolucao_real) BETWEEN ? AND ? "
+                + "ORDER BY l.data_devolucao_real DESC";
+        return Database.query(sql, rs -> new Object[]{rs.getInt(1), rs.getString(2), rs.getString(3),
+                rs.getBigDecimal(4), rs.getBigDecimal(5), rs.getBigDecimal(6), rs.getString(7), rs.getString(8)},
+                inicio, fim);
+    }
+
+    public BigDecimal totalLocacoesDevolvidasPagas(LocalDate inicio, LocalDate fim) {
+        return Database.queryOne("SELECT COALESCE(SUM(valor_pago),0) FROM locacoes "
+                        + "WHERE status='DEVOLVIDA' AND valor_total>0 AND valor_pago>=valor_total "
+                        + "AND DATE(data_devolucao_real) BETWEEN ? AND ?",
+                rs -> rs.getBigDecimal(1), inicio, fim).orElse(BigDecimal.ZERO);
+    }
+
     public Optional<Caixa> openCaixa() {
         return Database.queryOne("SELECT * FROM caixa WHERE status='ABERTO' ORDER BY data_abertura DESC LIMIT 1", CAIXA_MAP);
     }

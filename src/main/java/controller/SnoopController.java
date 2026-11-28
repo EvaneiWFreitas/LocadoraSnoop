@@ -106,6 +106,8 @@ public final class SnoopController {
     public List<Object[]> multas(String status) { require("FINANCEIRO"); return financeiro.multas(status); }
     public List<Object[]> despesas(LocalDate i, LocalDate f) { require("FINANCEIRO"); return financeiro.despesas(i, f); }
     public List<Object[]> movimentacoes(LocalDate i, LocalDate f) { require("FINANCEIRO"); return financeiro.movimentacoes(i, f); }
+    public List<Object[]> locacoesDevolvidasPagas(LocalDate i, LocalDate f) { require("FINANCEIRO"); return financeiro.locacoesDevolvidasPagas(i, f); }
+    public BigDecimal totalLocacoesDevolvidasPagas(LocalDate i, LocalDate f) { require("FINANCEIRO"); return financeiro.totalLocacoesDevolvidasPagas(i, f); }
     public long registrarDespesa(String desc, String cat, BigDecimal valor, LocalDate data, String obs) {
         require("FINANCEIRO");
         return financeiro.registrarDespesa(desc, cat, valor, data, obs);

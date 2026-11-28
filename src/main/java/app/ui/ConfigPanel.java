@@ -24,27 +24,28 @@ public final class ConfigPanel extends JPanel implements Refreshable {
 
     public ConfigPanel(SnoopController controller) {
         this.controller = controller;
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(8, 12, 12, 12));
+        setLayout(new BorderLayout(10, 10));
+        setBorder(BorderFactory.createEmptyBorder(8, 16, 16, 16));
         logoPath.setText(controller.logoConfiguracao());
-        add(top(), BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(Ui.header("Configurações", "Parâmetros gerais, aparência e logo do dashboard",
+                Ui.button("Editar configuração", this::editar),
+                Ui.button("Alternar tema", util.Theme::toggle),
+                Ui.button("Atualizar", this::refresh)), BorderLayout.NORTH);
+        JPanel center = new JPanel(new BorderLayout(8, 8));
+        center.add(logoBar(), BorderLayout.NORTH);
+        center.add(Ui.card(new JScrollPane(table)), BorderLayout.CENTER);
+        add(center, BorderLayout.CENTER);
         refresh();
     }
 
-    private JPanel top() {
-        JPanel panel = new JPanel(new BorderLayout(4, 4));
-        panel.add(Ui.toolbar(Ui.button("Editar configuração", this::editar),
-                Ui.button("Alternar tema", util.Theme::toggle),
-                Ui.button("Atualizar", this::refresh)), BorderLayout.NORTH);
+    private JPanel logoBar() {
         JPanel logo = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         logo.add(new JLabel("Logo do dashboard:"));
         logo.add(logoPath);
         logo.add(Ui.button("Procurar...", this::procurarLogo));
         logo.add(Ui.button("Aplicar logo", this::aplicarLogo));
         logo.add(Ui.button("Remover logo", this::removerLogo));
-        panel.add(logo, BorderLayout.CENTER);
-        return panel;
+        return logo;
     }
 
     @Override

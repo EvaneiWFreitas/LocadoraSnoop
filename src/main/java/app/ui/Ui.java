@@ -1,10 +1,15 @@
 package app.ui;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.util.List;
+import javax.swing.Box;
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -12,6 +17,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import javax.swing.table.DefaultTableModel;
 import util.AppException;
 
@@ -62,6 +68,46 @@ public final class Ui {
         return panel;
     }
 
+    public static JPanel header(String text, String subtitle, Component... actions) {
+        JPanel panel = new JPanel(new BorderLayout(12, 6));
+        JPanel titles = new JPanel();
+        titles.setLayout(new BoxLayout(titles, BoxLayout.Y_AXIS));
+        JLabel title = new JLabel(text);
+        title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
+        JLabel sub = new JLabel(subtitle);
+        sub.setFont(sub.getFont().deriveFont(13f));
+        sub.setForeground(UIManager.getColor("Label.disabledForeground"));
+        titles.add(title);
+        titles.add(Box.createVerticalStrut(2));
+        titles.add(sub);
+        panel.add(titles, BorderLayout.WEST);
+        if (actions.length > 0) {
+            panel.add(toolbar(actions), BorderLayout.EAST);
+        }
+        return panel;
+    }
+
+    public static JPanel card(Component content) {
+        JPanel panel = new JPanel(new BorderLayout()) {
+            @Override
+            public void updateUI() {
+                super.updateUI();
+                setBackground(UIManager.getColor("Panel.background"));
+            }
+        };
+        panel.setBackground(UIManager.getColor("Panel.background"));
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(borderColor(), 1, true),
+                BorderFactory.createEmptyBorder(14, 14, 14, 14)));
+        panel.add(content, BorderLayout.CENTER);
+        return panel;
+    }
+
+    public static Color borderColor() {
+        Color border = UIManager.getColor("Component.borderColor");
+        return border == null ? new Color(220, 220, 220) : border;
+    }
+
     public static JLabel title(String text) {
         JLabel label = new JLabel(text);
         label.setFont(label.getFont().deriveFont(Font.BOLD, 20f));
@@ -76,7 +122,7 @@ public final class Ui {
                 return false;
             }
         });
-        table.setRowHeight(26);
+        styleTable(table);
         table.setAutoCreateRowSorter(true);
         return table;
     }
@@ -88,6 +134,13 @@ public final class Ui {
                 return false;
             }
         });
+        styleTable(table);
+    }
+
+    public static void styleTable(JTable table) {
+        table.setRowHeight(30);
+        table.setIntercellSpacing(new Dimension(0, 0));
+        table.setShowGrid(false);
     }
 
     public static Object[][] toArray(List<Object[]> rows) {

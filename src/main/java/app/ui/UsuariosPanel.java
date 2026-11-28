@@ -25,16 +25,17 @@ public final class UsuariosPanel extends JPanel implements Refreshable {
 
     public UsuariosPanel(SnoopController controller) {
         this.controller = controller;
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(8, 12, 12, 12));
-        add(Ui.toolbar(Ui.button("Novo", this::novo),
+        setLayout(new BorderLayout(10, 10));
+        setBorder(BorderFactory.createEmptyBorder(8, 16, 16, 16));
+        add(Ui.header("Usuários e permissões", "Gerencie contas, perfis e módulos liberados",
+                Ui.button("Novo", this::novo),
                 Ui.button("Editar", this::editar),
                 Ui.button("Redefinir senha", this::senha),
                 Ui.button("Bloquear/desbloquear", this::bloquear),
                 Ui.button("Permissões", this::permissoes),
                 Ui.button("Excluir", this::excluir),
                 Ui.button("Atualizar", this::refresh)), BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(Ui.card(new JScrollPane(table)), BorderLayout.CENTER);
         refresh();
     }
 

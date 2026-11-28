@@ -36,6 +36,14 @@ public final class FinanceiroService {
         return repository.movimentacoes(inicio, fim);
     }
 
+    public List<Object[]> locacoesDevolvidasPagas(LocalDate inicio, LocalDate fim) {
+        return repository.locacoesDevolvidasPagas(inicio, fim);
+    }
+
+    public BigDecimal totalLocacoesDevolvidasPagas(LocalDate inicio, LocalDate fim) {
+        return repository.totalLocacoesDevolvidasPagas(inicio, fim);
+    }
+
     public long registrarDespesa(String descricao, String categoria, BigDecimal valor, LocalDate data, String obs) {
         Validation.text(descricao, "a descrição", 200);
         if (valor == null || valor.signum() <= 0) {

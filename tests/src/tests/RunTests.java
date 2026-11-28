@@ -118,6 +118,17 @@ public final class RunTests {
             assertTrue(pagas > 0, "Multa não marcada como paga");
         });
 
+        check("Financeiro: total de locacoes devolvidas e pagas", () -> {
+            CONTROLLER.devolver(locacaoId[0], false, "DINHEIRO", "Devolucao para resumo financeiro");
+            LocalDate hoje = LocalDate.now();
+            LocalDate inicio = hoje.minusDays(1);
+            LocalDate fim = hoje.plusDays(1);
+            List<Object[]> pagas = CONTROLLER.locacoesDevolvidasPagas(inicio, fim);
+            assertTrue(pagas.stream().anyMatch(r -> locacaoId[0] == (Integer) r[0]), "Locacao paga nao listada");
+            BigDecimal total = CONTROLLER.totalLocacoesDevolvidasPagas(inicio, fim);
+            assertTrue(total.compareTo(new BigDecimal("10.00")) >= 0, "Total das locacoes nao somado");
+        });
+
         check("Reserva, confirmacao e retirada", () -> {
             int c = (int) CONTROLLER.salvarCliente(cliente("RES"));
             int f = (int) CONTROLLER.salvarFilme(filme("RES", new BigDecimal("7.00"), 1));

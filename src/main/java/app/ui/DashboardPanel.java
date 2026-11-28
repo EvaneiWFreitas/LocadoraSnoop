@@ -22,8 +22,10 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.UIManager;
 import model.DashboardData;
 import util.Format;
+import util.Theme;
 
 public final class DashboardPanel extends JPanel implements Refreshable {
     private static final int LOGO_MAX_WIDTH = 96;
@@ -122,12 +124,15 @@ public final class DashboardPanel extends JPanel implements Refreshable {
 
     private JPanel card(String label, String value) {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Ui.borderColor(), 1, true),
+                BorderFactory.createEmptyBorder(12, 14, 12, 14)));
         JLabel title = new JLabel(label);
-        title.setFont(title.getFont().deriveFont(11f));
+        title.setFont(title.getFont().deriveFont(Font.BOLD, 11f));
+        title.setForeground(UIManager.getColor("Label.disabledForeground"));
         JLabel number = new JLabel(value);
         number.setFont(number.getFont().deriveFont(Font.BOLD, 20f));
-        number.setForeground(new Color(79, 161, 236));
+        number.setForeground(Color.decode(Theme.accent()));
         panel.add(title, BorderLayout.NORTH);
         panel.add(number, BorderLayout.CENTER);
         panel.setBackground(getBackground().brighter());

@@ -28,6 +28,8 @@ public final class FinanceiroPanel extends JPanel implements Refreshable {
     private final JTable despesas = new JTable();
     private final JTable caixa = new JTable();
     private final JTable movimentacoes = new JTable();
+    private final JTable locacoesPagas = new JTable();
+    private final JLabel totalLocacoesPagas = new JLabel("Total: " + Format.money(BigDecimal.ZERO));
 
     public FinanceiroPanel(SnoopController controller) {
         this.controller = controller;
@@ -43,12 +45,21 @@ public final class FinanceiroPanel extends JPanel implements Refreshable {
         tabs.addTab("Caixa", buttonsTable(caixa, Ui.button("Abrir caixa", this::abrirCaixa),
                 Ui.button("Fechar caixa", this::fecharCaixa)));
         tabs.addTab("Movimentações", tablePanel(movimentacoes));
+        tabs.addTab("Locações devolvidas e pagas", summaryTable(locacoesPagas, totalLocacoesPagas));
         add(tabs, BorderLayout.CENTER);
         refresh();
     }
 
     private JPanel tablePanel(JTable table) {
         JPanel panel = new JPanel(new BorderLayout());
+        panel.add(new JScrollPane(table), BorderLayout.CENTER);
+        return panel;
+    }
+
+    private JPanel summaryTable(JTable table, JLabel total) {
+        JPanel panel = new JPanel(new BorderLayout(6, 6));
+        total.setFont(total.getFont().deriveFont(java.awt.Font.BOLD, 14f));
+        panel.add(total, BorderLayout.NORTH);
         panel.add(new JScrollPane(table), BorderLayout.CENTER);
         return panel;
     }
@@ -86,6 +97,11 @@ public final class FinanceiroPanel extends JPanel implements Refreshable {
                 "Saldo", "Status"}, controller.caixas());
         Ui.setData(movimentacoes, new String[]{"Data", "Tipo", "Descrição", "Valor", "Origem"},
                 controller.movimentacoes(a, b));
+        List<Object[]> pagas = controller.locacoesDevolvidasPagas(a, b);
+        Ui.setData(locacoesPagas, new String[]{"Cód.", "Cliente", "Devolução", "Valor total", "Desconto",
+                "Valor pago", "Forma", "Comprovante"}, pagas);
+        totalLocacoesPagas.setText("Total: " + Format.money(controller.totalLocacoesDevolvidasPagas(a, b))
+                + " em " + pagas.size() + " locação(ões)");
     }
 
     private void pagarMulta() {
