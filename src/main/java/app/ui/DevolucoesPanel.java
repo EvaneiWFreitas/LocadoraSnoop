@@ -26,11 +26,13 @@ public final class DevolucoesPanel extends JPanel implements Refreshable {
 
     public DevolucoesPanel(SnoopController controller) {
         this.controller = controller;
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(8, 12, 12, 12));
-        add(Ui.toolbar(Ui.button("Registrar devolução", this::registrar),
+        setLayout(new BorderLayout(10, 10));
+        setBorder(BorderFactory.createEmptyBorder(8, 16, 16, 16));
+        add(Ui.header("Devoluções", "Baixa de exemplares, multas e estorno de locações",
+                Ui.button("Registrar devolução", this::registrar),
+                Ui.button("Excluir devolução", this::excluir),
                 Ui.button("Atualizar", this::refresh)), BorderLayout.NORTH);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(Ui.card(new JScrollPane(table)), BorderLayout.CENTER);
         refresh();
     }
 
@@ -38,6 +40,16 @@ public final class DevolucoesPanel extends JPanel implements Refreshable {
     public void refresh() {
         Ui.setData(table, new String[]{"Cód.", "Locação", "Cliente", "Data", "Dias atraso", "Multa", "Pago"},
                 controller.devolucoes());
+    }
+
+    private void excluir() {
+        int id = Ui.selectedId(table);
+        if (Ui.confirm(this, "Excluir devolução #" + id
+                + "? A locação voltará a ficar aberta e estoque/multas serão estornados.")) {
+            controller.excluirDevolucao(id);
+            refresh();
+            Ui.info(this, "Devolução #" + id + " excluída.");
+        }
     }
 
     private void registrar() {

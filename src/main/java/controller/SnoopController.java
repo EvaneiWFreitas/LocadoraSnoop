@@ -88,6 +88,7 @@ public final class SnoopController {
         return devolucoes.devolver(locacaoId, pagarMulta, forma, obs);
     }
     public List<Object[]> devolucoes() { require("DEVOLUCOES"); return devolucoes.table(); }
+    public void excluirDevolucao(int id) { require("DEVOLUCOES"); devolucoes.excluir(id); }
     public Devolucao devolucaoPorLocacao(int locacaoId) { require("DEVOLUCOES"); return devolucoes.findByLocacao(locacaoId); }
 
     public long reservar(int clienteId, int filmeId, LocalDate retirada, String obs) {

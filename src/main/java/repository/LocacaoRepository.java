@@ -12,6 +12,11 @@ import model.Locacao;
 import util.RowMapper;
 
 public final class LocacaoRepository {
+    private static final String ITENS_SQL = "SELECT id, locacao_id, exemplar_id, filme_id, valor_unitario, "
+            + "data_devolucao, status FROM itens_locacao WHERE locacao_id=? ORDER BY id";
+    private static final RowMapper<ItemLocacao> ITEM_MAP = rs -> new ItemLocacao(rs.getInt(1), rs.getInt(2),
+            rs.getInt(3), rs.getInt(4), rs.getBigDecimal(5),
+            rs.getTimestamp(6) == null ? null : rs.getTimestamp(6).toLocalDateTime(), rs.getString(7));
     private static final RowMapper<Locacao> MAP = rs -> new Locacao(
             rs.getInt("id"), rs.getInt("cliente_id"), rs.getInt("usuario_id"),
             rs.getTimestamp("data_locacao").toLocalDateTime(),
@@ -66,12 +71,11 @@ public final class LocacaoRepository {
     }
 
     public List<ItemLocacao> items(int locacaoId) {
-        return Database.query("SELECT id, locacao_id, exemplar_id, filme_id, valor_unitario, data_devolucao, status "
-                        + "FROM itens_locacao WHERE locacao_id=? ORDER BY id",
-                rs -> new ItemLocacao(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getInt(4),
-                        rs.getBigDecimal(5),
-                        rs.getTimestamp(6) == null ? null : rs.getTimestamp(6).toLocalDateTime(), rs.getString(7)),
-                locacaoId);
+        return Database.query(ITENS_SQL, ITEM_MAP, locacaoId);
+    }
+
+    public List<ItemLocacao> items(Connection c, int locacaoId) {
+        return Database.query(c, ITENS_SQL, ITEM_MAP, locacaoId);
     }
 
     public void updateStatus(Connection c, int id, String status, LocalDateTime devolucaoReal) {

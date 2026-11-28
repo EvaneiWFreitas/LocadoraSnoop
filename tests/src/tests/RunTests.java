@@ -116,6 +116,23 @@ public final class RunTests {
             Integer pagas = Database.queryOne("SELECT COUNT(*) FROM multas WHERE locacao_id=? AND status='PAGA'",
                     rs -> rs.getInt(1), loc).orElse(0);
             assertTrue(pagas > 0, "Multa não marcada como paga");
+
+            CONTROLLER.excluirDevolucao((int) devolucaoId);
+            assertTrue(CONTROLLER.devolucoes().stream().noneMatch(r -> (Integer) r[0] == (int) devolucaoId),
+                    "Devolução não excluída");
+            assertEquals("ATRASADA", CONTROLLER.locacao(loc).status(), "Status após exclusão");
+            var item = CONTROLLER.itensLocacao(loc).get(0);
+            assertEquals("LOCADO", item.status(), "Item não revertido");
+            String exemplar = Database.queryOne("SELECT status FROM exemplares WHERE id=?",
+                    rs -> rs.getString(1), item.exemplarId()).orElse("");
+            assertEquals("LOCADO", exemplar, "Exemplar não revertido");
+            Integer multasApos = Database.queryOne("SELECT COUNT(*) FROM multas WHERE locacao_id=?",
+                    rs -> rs.getInt(1), loc).orElse(0);
+            assertEquals(0, multasApos, "Multa não estornada");
+            Integer pagamentosMulta = Database.queryOne(
+                    "SELECT COUNT(*) FROM pagamentos WHERE locacao_id=? AND tipo='MULTA'",
+                    rs -> rs.getInt(1), loc).orElse(0);
+            assertEquals(0, pagamentosMulta, "Pagamento da multa não estornado");
         });
 
         check("Financeiro: total de locacoes devolvidas e pagas", () -> {

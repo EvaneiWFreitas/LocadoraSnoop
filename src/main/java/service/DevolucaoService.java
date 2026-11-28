@@ -78,6 +78,43 @@ public final class DevolucaoService {
         });
     }
 
+    public void excluir(int id) {
+        Devolucao devolucao = Database.transaction(c -> {
+            Devolucao d = repository.findById(c, id)
+                    .orElseThrow(() -> new AppException("Devolução não encontrada."));
+            String status = Database.queryOne(c, "SELECT status FROM locacoes WHERE id=?",
+                    rs -> rs.getString(1), d.locacaoId()).orElse("");
+            if (!"DEVOLVIDA".equals(status)) {
+                throw new AppException("Somente devoluções de locações devolvidas podem ser excluídas.");
+            }
+            String statusAnterior = d.diasAtraso() > 0 ? "ATRASADA" : "ABERTA";
+            Database.update(c, "UPDATE itens_locacao SET status='LOCADO', data_devolucao=NULL WHERE locacao_id=?",
+                    d.locacaoId());
+            for (var item : locacoes.items(c, d.locacaoId())) {
+                filmes.setExemplarStatus(c, item.exemplarId(), "LOCADO");
+                filmes.recalculateStock(c, item.filmeId());
+            }
+            Database.update(c, "UPDATE locacoes SET status=?, data_devolucao_real=NULL WHERE id=?",
+                    statusAnterior, d.locacaoId());
+            List<Object[]> multas = Database.query(c, "SELECT id, pagamento_id FROM multas WHERE locacao_id=?",
+                    rs -> new Object[]{rs.getInt(1), (Integer) rs.getObject(2)}, d.locacaoId());
+            for (Object[] multa : multas) {
+                if (multa[1] != null) {
+                    Database.update(c, "DELETE FROM pagamentos WHERE id=?", multa[1]);
+                }
+            }
+            Database.update(c, "DELETE FROM multas WHERE locacao_id=?", d.locacaoId());
+            if (d.comprovante() != null && !d.comprovante().isBlank()) {
+                Database.update(c, "DELETE FROM pagamentos WHERE locacao_id=? AND tipo='MULTA' AND comprovante=?",
+                        d.locacaoId(), d.comprovante());
+            }
+            repository.delete(c, d.id());
+            return d;
+        });
+        Audit.warning("DEVOLUCOES", "DEVOLUCAO_EXCLUSAO", "Devolução #" + devolucao.id()
+                + " da locação #" + devolucao.locacaoId() + " excluída. Estoque e multas estornados.");
+    }
+
     public List<Object[]> table() {
         return repository.table();
     }

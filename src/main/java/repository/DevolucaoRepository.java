@@ -27,6 +27,14 @@ public final class DevolucaoRepository {
         return Database.queryOne("SELECT * FROM devolucoes WHERE locacao_id=?", MAP, locacaoId);
     }
 
+    public Optional<Devolucao> findById(Connection c, int id) {
+        return Database.queryOne(c, "SELECT * FROM devolucoes WHERE id=?", MAP, id);
+    }
+
+    public void delete(Connection c, int id) {
+        Database.update(c, "DELETE FROM devolucoes WHERE id=?", id);
+    }
+
     public long insert(Connection c, Devolucao d) {
         return Database.insert(c, "INSERT INTO devolucoes (locacao_id, usuario_id, data_devolucao, dias_atraso, "
                         + "valor_multa, valor_pago, observacoes, comprovante) VALUES (?,?,?,?,?,?,?,?)",

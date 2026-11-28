@@ -13,7 +13,11 @@ import java.awt.Insets;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GradientPaint;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -22,9 +26,13 @@ import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 import javax.swing.UIManager;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import security.Permission;
 import util.Theme;
 
@@ -39,6 +47,8 @@ public final class MainFrame extends JFrame {
     private final JPanel content = new JPanel(new CardLayout());
     private final Map<String, JPanel> panels = new HashMap<>();
     private final Map<String, JButton> navButtons = new HashMap<>();
+    private final JPanel menu = new JPanel(new GridBagLayout());
+    private final JTextField menuSearch = new JTextField();
     private final JLabel moduleTitle = new JLabel("Visão geral");
     private final JLabel moduleHint = new JLabel("Indicadores e atalhos do sistema");
     private final JLabel licenseBadge = new JLabel();
@@ -86,10 +96,56 @@ public final class MainFrame extends JFrame {
         JPanel panel = new GradientPanel();
         panel.setPreferredSize(new Dimension(238, 0));
         panel.setLayout(new BorderLayout());
-        panel.add(brandBlock(), BorderLayout.NORTH);
 
-        JPanel menu = new JPanel(new GridBagLayout());
+        JPanel top = new JPanel(new BorderLayout());
+        top.setOpaque(false);
+        top.add(brandBlock(), BorderLayout.NORTH);
+        JPanel search = new JPanel(new BorderLayout());
+        search.setOpaque(false);
+        search.setBorder(BorderFactory.createEmptyBorder(0, 14, 16, 14));
+        menuSearch.putClientProperty("JTextField.placeholderText", "Buscar módulo...");
+        menuSearch.setFont(menuSearch.getFont().deriveFont(12f));
+        menuSearch.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                filterMenu();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                filterMenu();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                filterMenu();
+            }
+        });
+        search.add(menuSearch, BorderLayout.CENTER);
+        top.add(search, BorderLayout.SOUTH);
+        panel.add(top, BorderLayout.NORTH);
+
+        for (String[] group : groups) {
+            for (int i = 1; i < group.length; i++) {
+                String module = group[i];
+                navButtons.put(module, navButton(module));
+            }
+        }
         menu.setOpaque(false);
+        filterMenu();
+        JScrollPane menuScroll = new JScrollPane(menu);
+        menuScroll.setBorder(null);
+        menuScroll.setOpaque(false);
+        menuScroll.getViewport().setOpaque(false);
+        menuScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        panel.add(menuScroll, BorderLayout.CENTER);
+        panel.add(sidebarFooter(), BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private void filterMenu() {
+        String query = menuSearch.getText() == null ? "" : menuSearch.getText().trim().toLowerCase();
+        menu.removeAll();
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;
         c.weightx = 1;
@@ -97,34 +153,37 @@ public final class MainFrame extends JFrame {
         c.anchor = GridBagConstraints.WEST;
         int row = 0;
         for (String[] group : groups) {
+            List<JButton> visible = new ArrayList<>();
+            for (int i = 1; i < group.length; i++) {
+                String module = group[i];
+                if (query.isBlank() || Permission.valueOf(module).label().toLowerCase().contains(query)) {
+                    visible.add(navButtons.get(module));
+                }
+            }
+            if (visible.isEmpty()) {
+                continue;
+            }
             JLabel heading = new JLabel(group[0]);
             heading.setFont(heading.getFont().deriveFont(Font.BOLD, 11f));
             heading.setForeground(NAV_MUTED);
             c.gridy = row++;
-            c.insets = new Insets(8, 18, 4, 18);
+            c.insets = new Insets(14, 18, 4, 18);
             menu.add(heading, c);
-            for (int i = 1; i < group.length; i++) {
-                String module = group[i];
-                JButton button = navButton(module);
-                navButtons.put(module, button);
+            for (JButton button : visible) {
                 c.gridy = row++;
                 c.insets = new Insets(0, 10, 4, 10);
                 menu.add(button, c);
             }
         }
-        c.gridy = row++;
-        c.weighty = 1;
-        c.fill = GridBagConstraints.NONE;
-        menu.add(Box.createVerticalGlue(), c);
-        panel.add(menu, BorderLayout.CENTER);
-        panel.add(sidebarFooter(), BorderLayout.SOUTH);
-        return panel;
+        menu.revalidate();
+        menu.repaint();
+        styleNavButtons();
     }
 
     private JPanel brandBlock() {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         panel.setOpaque(false);
-        panel.setBorder(BorderFactory.createEmptyBorder(24, 18, 16, 18));
+        panel.setBorder(BorderFactory.createEmptyBorder(24, 18, 28, 18));
         JLabel mark = new JLabel("LS", SwingConstants.CENTER);
         mark.setFont(mark.getFont().deriveFont(Font.BOLD, 18f));
         mark.setForeground(Color.WHITE);
@@ -152,16 +211,48 @@ public final class MainFrame extends JFrame {
 
     private JButton navButton(String module) {
         JButton button = new JButton(Permission.valueOf(module).label());
-        boolean allowed = controller.hasPermission(module);
-        button.setEnabled(allowed);
+        button.setEnabled(controller.hasPermission(module));
         button.setHorizontalAlignment(SwingConstants.LEFT);
         button.setFocusPainted(false);
         button.setOpaque(false);
         button.setFont(button.getFont().deriveFont(Font.PLAIN, 13f));
-        button.setForeground(allowed ? NAV_TEXT : NAV_MUTED);
+        button.setForeground(button.isEnabled() ? NAV_TEXT : NAV_MUTED);
         button.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
         button.addActionListener(e -> showModule(module));
+        button.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                if (button.isEnabled()) {
+                    button.putClientProperty("snoop.hover", true);
+                    styleNavButton(button, module.equals(currentModule));
+                }
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                button.putClientProperty("snoop.hover", false);
+                styleNavButton(button, module.equals(currentModule));
+            }
+        });
         return button;
+    }
+
+    private void styleNavButtons() {
+        navButtons.forEach((module, button) -> styleNavButton(button, module.equals(currentModule)));
+    }
+
+    private void styleNavButton(JButton button, boolean selected) {
+        boolean hover = Boolean.TRUE.equals(button.getClientProperty("snoop.hover"));
+        button.setOpaque(selected || hover);
+        button.setBackground(selected ? new Color(255, 255, 255, 38)
+                : hover ? new Color(255, 255, 255, 20) : NAV_TOP);
+        button.setForeground(selected ? NAV_ACCENT : (button.isEnabled() ? NAV_TEXT : NAV_MUTED));
+        button.setFont(button.getFont().deriveFont(selected ? Font.BOLD : Font.PLAIN, 13f));
+        button.setBorder(selected
+                ? BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 3, 0, 0, NAV_ACCENT),
+                        BorderFactory.createEmptyBorder(10, 11, 10, 14))
+                : BorderFactory.createEmptyBorder(10, 14, 10, 14));
     }
 
     private JPanel sidebarFooter() {
@@ -268,13 +359,7 @@ public final class MainFrame extends JFrame {
         currentModule = module;
         moduleTitle.setText(Permission.valueOf(module).label());
         moduleHint.setText(hint(module));
-        navButtons.forEach((key, button) -> {
-            boolean selected = key.equals(currentModule);
-            button.setOpaque(selected);
-            button.setBackground(selected ? new Color(255, 255, 255, 38) : NAV_TOP);
-            button.setForeground(selected ? NAV_ACCENT : (button.isEnabled() ? NAV_TEXT : NAV_MUTED));
-            button.setFont(button.getFont().deriveFont(selected ? Font.BOLD : Font.PLAIN, 13f));
-        });
+        styleNavButtons();
     }
 
     private String hint(String module) {
