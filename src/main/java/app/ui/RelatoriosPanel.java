@@ -3,10 +3,9 @@ package app.ui;
 import config.AppConfig;
 import controller.SnoopController;
 import java.awt.BorderLayout;
-import java.nio.file.Files;
+import java.io.File;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import javax.swing.BorderFactory;
@@ -74,18 +73,22 @@ public final class RelatoriosPanel extends JPanel implements Refreshable {
         String selected = Ui.comboLabel(tipo);
         String key = REPORTS.stream().filter(r -> r[1].equals(selected)).map(r -> r[0]).findFirst().orElse("CLIENTES");
         current = controller.relatorio(key, period(inicio), period(fim));
-        Ui.setData(table, current.colunas().toArray(new String[0]),
-                Arrays.asList(current.linhas().toArray(new Object[0][])));
+        Ui.setData(table, current.colunas().toArray(new String[0]), Ui.rows(current.linhas()));
     }
 
     private Path choose(String extension) {
-        JFileChooser chooser = new JFileChooser(AppConfig.path("storage/backups").toFile());
+        File initialDirectory = AppConfig.path("storage/backups").toFile();
+        if (!initialDirectory.isDirectory()) {
+            initialDirectory = AppConfig.home().toFile();
+        }
+        String defaultName = current.titulo().replaceAll("\\s+", "_") + extension;
+        JFileChooser chooser = new JFileChooser(initialDirectory);
         chooser.setDialogTitle("Salvar relatório");
-        chooser.setSelectedFile(new java.io.File(current.titulo().replaceAll("\\s+", "_") + extension));
-        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+        chooser.setSelectedFile(new File(initialDirectory, defaultName));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION || chooser.getSelectedFile() == null) {
             return null;
         }
-        return chooser.getSelectedFile().toPath();
+        return Exporter.destination(chooser.getSelectedFile(), chooser.getCurrentDirectory(), defaultName, extension);
     }
 
     private void pdf() {

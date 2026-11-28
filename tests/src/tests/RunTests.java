@@ -3,6 +3,7 @@ package tests;
 import controller.SnoopController;
 import database.Database;
 import java.awt.image.BufferedImage;
+import java.io.File;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,6 +20,7 @@ import model.Locacao;
 import model.Usuario;
 import security.Session;
 import util.AppException;
+import util.Exporter;
 import util.Validation;
 
 public final class RunTests {
@@ -158,6 +160,41 @@ public final class RunTests {
                 var report = CONTROLLER.relatorio(tipo, LocalDate.now().minusDays(30), LocalDate.now().plusDays(1));
                 assertTrue(report != null && report.titulo() != null && !report.colunas().isEmpty(),
                         "Relatório inválido: " + tipo);
+            }
+        });
+
+        check("Exportação PDF e Excel de relatório", () -> {
+            var report = CONTROLLER.relatorio("CLIENTES", LocalDate.now().minusDays(30), LocalDate.now().plusDays(1));
+            try {
+                Path pdf = Files.createTempFile("snoop_relatorio_", ".pdf");
+                Path xlsx = Files.createTempFile("snoop_relatorio_", ".xlsx");
+                Exporter.pdf(report, pdf);
+                Exporter.excel(report, xlsx);
+                assertTrue(Files.size(pdf) > 0, "PDF vazio");
+                assertTrue(Files.size(xlsx) > 0, "Excel vazio");
+                Files.deleteIfExists(pdf);
+                Files.deleteIfExists(xlsx);
+            } catch (Exception e) {
+                throw new AssertionError("Falha ao exportar: " + e.getMessage(), e);
+            }
+        });
+
+        check("Destino de exportação respeita o diretório escolhido", () -> {
+            try {
+                Path temp = Files.createTempDirectory("snoop_destino_");
+                File escolhido = temp.resolve("escolhido").toFile();
+                assertTrue(escolhido.mkdirs(), "Diretório escolhido não criado");
+                Path relativo = Exporter.destination(new File("meu_relatorio"), escolhido, "Clientes.pdf", ".pdf");
+                assertEquals(escolhido.toPath().resolve("meu_relatorio.pdf").toAbsolutePath(),
+                        relativo.toAbsolutePath(), "Arquivo relativo não resolvido no diretório escolhido");
+                Path pasta = Exporter.destination(escolhido, temp.toFile(), "Clientes.pdf", ".pdf");
+                assertEquals(new File(escolhido, "Clientes.pdf").toPath().toAbsolutePath(),
+                        pasta.toAbsolutePath(), "Pasta escolhida não recebeu o nome padrão");
+                Path comExtensao = Exporter.destination(new File("out.PDF"), escolhido, "Clientes.pdf", ".pdf");
+                assertEquals(escolhido.toPath().resolve("out.PDF").toAbsolutePath(),
+                        comExtensao.toAbsolutePath(), "Extensão existente foi duplicada");
+            } catch (Exception e) {
+                throw new AssertionError("Falha ao resolver destino: " + e.getMessage(), e);
             }
         });
 

@@ -6,11 +6,15 @@ import com.lowagie.text.Font;
 import com.lowagie.text.FontFactory;
 import com.lowagie.text.PageSize;
 import com.lowagie.text.Paragraph;
+import com.lowagie.text.pdf.BaseFont;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import java.awt.Color;
+import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import model.ReportResult;
 import org.apache.poi.ss.usermodel.Cell;
@@ -24,14 +28,35 @@ public final class Exporter {
     private Exporter() {
     }
 
+    public static Path destination(File selected, File currentDirectory, String defaultName, String extension) {
+        Path file = selected.toPath();
+        if (!file.isAbsolute()) {
+            file = currentDirectory.toPath().resolve(file);
+        }
+        if (Files.isDirectory(file)) {
+            file = file.resolve(defaultName);
+        }
+        String name = file.getFileName().toString();
+        if (!name.toLowerCase().endsWith(extension.toLowerCase())) {
+            file = file.resolveSibling(name + extension);
+        }
+        try {
+            Files.createDirectories(file.getParent());
+        } catch (IOException e) {
+            throw new AppException("Não foi possível criar o diretório de destino: " + e.getMessage(), e);
+        }
+        return file;
+    }
+
     public static void pdf(ReportResult report, Path file) {
         try {
+            Files.createDirectories(file.toAbsolutePath().getParent());
             Document document = new Document(PageSize.A4.rotate());
             PdfWriter.getInstance(document, new FileOutputStream(file.toFile()));
             document.open();
-            Font titleFont = FontFactory.getFont(FontFactory.HELVETICA, "WINANSI", 16, Font.BOLD);
-            Font headerFont = FontFactory.getFont(FontFactory.HELVETICA, "WINANSI", 9, Font.BOLD, Color.WHITE);
-            Font cellFont = FontFactory.getFont(FontFactory.HELVETICA, "WINANSI", 8, Font.NORMAL);
+            Font titleFont = FontFactory.getFont(FontFactory.HELVETICA, BaseFont.WINANSI, 16, Font.BOLD);
+            Font headerFont = FontFactory.getFont(FontFactory.HELVETICA, BaseFont.WINANSI, 9, Font.BOLD, Color.WHITE);
+            Font cellFont = FontFactory.getFont(FontFactory.HELVETICA, BaseFont.WINANSI, 8, Font.NORMAL);
             Paragraph title = new Paragraph(report.titulo(), titleFont);
             title.setAlignment(Element.ALIGN_LEFT);
             title.setSpacingAfter(12);
@@ -62,6 +87,7 @@ public final class Exporter {
 
     public static void excel(ReportResult report, Path file) {
         try (Workbook workbook = new XSSFWorkbook()) {
+            Files.createDirectories(file.toAbsolutePath().getParent());
             Sheet sheet = workbook.createSheet(safeSheetName(report.titulo()));
             CellStyle headerStyle = workbook.createCellStyle();
             org.apache.poi.ss.usermodel.Font font = workbook.createFont();
